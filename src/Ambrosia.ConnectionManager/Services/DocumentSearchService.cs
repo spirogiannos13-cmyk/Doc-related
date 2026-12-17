@@ -1,3 +1,5 @@
+using System.Data;
+using System.Globalization;
 using Ambrosia.ConnectionManager.Models;
 using Microsoft.Data.SqlClient;
 
@@ -76,7 +78,7 @@ FROM (
            SalesTransPosUID, SalesStationOID, FinYearOID,
            SalesTransFinNetVal, SalesTransFinVatVal, SalesTransFinPayVal
     FROM dbo.TblSnSalesTrans
-    WHERE SalesTransNoteNo = TRY_CONVERT(int, @number)
+    WHERE SalesTransNoteNo = @documentNumber
 ) AS t
 GROUP BY t.SalesTransNoteNo, t.SalesTransNoteCode, t.DocumentDate,
          t.SalesTransPosUID, t.SalesStationOID, t.FinYearOID
@@ -142,6 +144,10 @@ ORDER BY DocumentDate DESC;
         await connection.OpenAsync(cancellationToken);
         await using var command = new SqlCommand(sql, connection) { CommandTimeout = 20 };
         command.Parameters.AddWithValue("@number", number.Trim());
+        command.Parameters.Add("@documentNumber", SqlDbType.Int).Value =
+            int.TryParse(number.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var documentNumber)
+                ? documentNumber
+                : DBNull.Value;
 
         var results = new List<DocumentSearchResult>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
