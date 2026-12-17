@@ -6,7 +6,7 @@ namespace Ambrosia.ConnectionManager.Services;
 public sealed class DocumentSearchService
 {
     public async Task<IReadOnlyList<DocumentSearchResult>> SearchAsync(
-        ConnectionProfile profile, string number, CancellationToken cancellationToken = default)
+        ConnectionProfile profile, string number, CancellationToken cancellationToken = default, bool? trustServerCertificateOverride = null)
     {
         if (string.IsNullOrWhiteSpace(number))
             throw new ArgumentException("Πληκτρολόγησε αριθμό παραστατικού.", nameof(number));
@@ -17,7 +17,7 @@ public sealed class DocumentSearchService
             InitialCatalog = profile.Database,
             IntegratedSecurity = profile.IntegratedSecurity,
             Encrypt = profile.Encrypt,
-            TrustServerCertificate = profile.TrustServerCertificate,
+            TrustServerCertificate = trustServerCertificateOverride ?? profile.TrustServerCertificate,
             ConnectTimeout = 8,
             ApplicationName = "Ambrosia Document Explorer"
         };
