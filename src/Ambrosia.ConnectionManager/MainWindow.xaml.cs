@@ -31,19 +31,23 @@ public partial class MainWindow : Window
    _profiles.Add(profile); _store.Save(_profiles); ProfilesGrid.SelectedItem = profile;
   } catch (Exception ex) { MessageBox.Show(ex.Message, "Αδυναμία ανάγνωσης UDL", MessageBoxButton.OK, MessageBoxImage.Warning); }
  }
+ private void OpenDocumentSearch_Click(object sender, RoutedEventArgs e) {
+  if (ProfilesGrid.SelectedItem is not ConnectionProfile profile) {
+   MessageBox.Show("Επίλεξε πρώτα μία σύνδεση SQL Server.", "Αναζήτηση παραστατικών", MessageBoxButton.OK, MessageBoxImage.Information);
+   return;
+  }
+  var window = new DocumentSearchWindow(profile) { Owner = this };
+  window.ShowDialog();
+ }
  private async void TestConnection_Click(object sender, RoutedEventArgs e) {
   if (ProfilesGrid.SelectedItem is not ConnectionProfile profile) { StatusText.Text = "Επίλεξε πρώτα μία σύνδεση."; return; }
   try {
    StatusText.Text = $"Έλεγχος σύνδεσης με {profile.Server}...";
-   try {
-    await SqlConnectionTester.TestAsync(profile);
-   }
+   try { await SqlConnectionTester.TestAsync(profile); }
    catch (Exception ex) when (!profile.TrustServerCertificate && SqlConnectionTester.IsCertificateTrustError(ex)) {
     var choice = MessageBox.Show(
      "Ο SQL Server παρουσίασε πιστοποιητικό που δεν αναγνωρίζεται ως έμπιστο από τα Windows.\n\nΘέλεις να γίνει δεύτερη προσπάθεια με κρυπτογραφημένη σύνδεση, αλλά χωρίς επαλήθευση της ταυτότητας του πιστοποιητικού;\n\nΗ επιλογή ισχύει μόνο για αυτή τη δοκιμή και δεν αποθηκεύεται.",
-     "Μη έμπιστο πιστοποιητικό SQL Server",
-     MessageBoxButton.YesNo,
-     MessageBoxImage.Warning);
+     "Μη έμπιστο πιστοποιητικό SQL Server", MessageBoxButton.YesNo, MessageBoxImage.Warning);
     if (choice != MessageBoxResult.Yes) throw;
     StatusText.Text = $"Νέα προσπάθεια σύνδεσης με {profile.Server}...";
     await SqlConnectionTester.TestAsync(profile, trustServerCertificateOverride: true);

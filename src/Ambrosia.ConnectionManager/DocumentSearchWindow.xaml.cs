@@ -1,0 +1,78 @@
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Input;
+using Ambrosia.ConnectionManager.Models;
+using Ambrosia.ConnectionManager.Services;
+
+namespace Ambrosia.ConnectionManager;
+
+public partial class DocumentSearchWindow : Window
+{
+    private readonly ConnectionProfile _profile;
+    private readonly DocumentSearchService _searchService = new();
+
+    public DocumentSearchWindow(ConnectionProfile profile)
+    {
+        InitializeComponent();
+        _profile = profile;
+        ConnectionLabel.Text = $"Σύνδεση: {profile.Server}  •  Βάση: {profile.Database}";
+    }
+
+    private async void Search_Click(object sender, RoutedEventArgs e) => await SearchAsync();
+
+    private async void NumberBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            await SearchAsync();
+        }
+    }
+
+    private async Task SearchAsync()
+    {
+        var number = NumberBox.Text.Trim();
+        if (number.Length == 0)
+        {
+            StatusText.Text = "Πληκτρολόγησε αριθμό παραστατικού.";
+            NumberBox.Focus();
+            return;
+        }
+
+        try
+        {
+            StatusText.Text = "Αναζήτηση στη βάση...";
+            ResultsGrid.ItemsSource = null;
+            var results = await _searchService.SearchAsync(_profile, number);
+            ResultsGrid.ItemsSource = results;
+            StatusText.Text = results.Count == 0
+                ? "Δεν βρέθηκαν αποτελέσματα."
+                : $"Βρέθηκαν {results.Count} εγγραφές. Η αναζήτηση περιλαμβάνει ενεργές κινήσεις, ιστορικό και απαντήσεις myDATA.";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Η αναζήτηση απέτυχε.";
+            MessageBox.Show(ex.Message, "Σφάλμα αναζήτησης", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void OpenProvider_Click(object sender, RoutedEventArgs e)
+    {
+        if (ResultsGrid.SelectedItem is not DocumentSearchResult result ||
+            string.IsNullOrWhiteSpace(result.ProviderLink))
+        {
+            MessageBox.Show("Δεν υπάρχει σύνδεσμος παρόχου για την επιλεγμένη εγγραφή.",
+                "Σύνδεσμος παρόχου", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(result.ProviderLink) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Αδυναμία ανοίγματος συνδέσμου", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+}
