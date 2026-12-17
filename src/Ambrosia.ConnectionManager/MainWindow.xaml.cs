@@ -35,7 +35,19 @@ public partial class MainWindow : Window
   if (ProfilesGrid.SelectedItem is not ConnectionProfile profile) { StatusText.Text = "Επίλεξε πρώτα μία σύνδεση."; return; }
   try {
    StatusText.Text = $"Έλεγχος σύνδεσης με {profile.Server}...";
-   await SqlConnectionTester.TestAsync(profile);
+   try {
+    await SqlConnectionTester.TestAsync(profile);
+   }
+   catch (Exception ex) when (!profile.TrustServerCertificate && SqlConnectionTester.IsCertificateTrustError(ex)) {
+    var choice = MessageBox.Show(
+     "Ο SQL Server παρουσίασε πιστοποιητικό που δεν αναγνωρίζεται ως έμπιστο από τα Windows.\n\nΘέλεις να γίνει δεύτερη προσπάθεια με κρυπτογραφημένη σύνδεση, αλλά χωρίς επαλήθευση της ταυτότητας του πιστοποιητικού;\n\nΗ επιλογή ισχύει μόνο για αυτή τη δοκιμή και δεν αποθηκεύεται.",
+     "Μη έμπιστο πιστοποιητικό SQL Server",
+     MessageBoxButton.YesNo,
+     MessageBoxImage.Warning);
+    if (choice != MessageBoxResult.Yes) throw;
+    StatusText.Text = $"Νέα προσπάθεια σύνδεσης με {profile.Server}...";
+    await SqlConnectionTester.TestAsync(profile, trustServerCertificateOverride: true);
+   }
    StatusText.Text = $"Επιτυχής σύνδεση στη βάση {profile.Database}.";
    MessageBox.Show($"Η σύνδεση με τη βάση «{profile.Database}» ήταν επιτυχής. Δεν εκτελέστηκε εντολή αλλαγής δεδομένων.", "Σύνδεση SQL Server", MessageBoxButton.OK, MessageBoxImage.Information);
   } catch (Exception ex) { StatusText.Text = "Αποτυχία σύνδεσης."; MessageBox.Show(ex.Message, "Σφάλμα σύνδεσης SQL Server", MessageBoxButton.OK, MessageBoxImage.Error); }
