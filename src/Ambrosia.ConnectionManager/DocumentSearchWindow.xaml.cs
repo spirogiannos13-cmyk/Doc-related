@@ -43,7 +43,28 @@ public partial class DocumentSearchWindow : Window
         {
             StatusText.Text = "Αναζήτηση στη βάση...";
             ResultsGrid.ItemsSource = null;
-            var results = await _searchService.SearchAsync(_profile, number);
+            IReadOnlyList<DocumentSearchResult> results;
+            try
+            {
+                results = await _searchService.SearchAsync(_profile, number);
+            }
+            catch (Exception ex) when (!_profile.TrustServerCertificate && SqlConnectionTester.IsCertificateTrustError(ex))
+            {
+                var choice = MessageBox.Show(
+                    "Ο SQL Server χρησιμοποιεί πιστοποιητικό που δεν αναγνωρίζεται ως έμπιστο από τα Windows.\n\n" +
+                    "Θέλεις να επαναληφθεί η αναζήτηση με κρυπτογραφημένη σύνδεση, αλλά χωρίς επαλήθευση της ταυτότητας του πιστοποιητικού;\n\n" +
+                    "Η επιλογή θα ισχύσει μόνο για αυτή την αναζήτηση και δεν θα αποθηκευτεί.",
+                    "Μη έμπιστο πιστοποιητικό SQL Server",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+
+                if (choice != MessageBoxResult.Yes)
+                    throw;
+
+                StatusText.Text = "Επανάληψη αναζήτησης...";
+                results = await _searchService.SearchAsync(_profile, number, trustServerCertificateOverride: true);
+            }
+
             ResultsGrid.ItemsSource = results;
             StatusText.Text = results.Count == 0
                 ? "Δεν βρέθηκαν αποτελέσματα."
