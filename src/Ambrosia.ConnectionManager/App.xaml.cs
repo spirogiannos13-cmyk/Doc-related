@@ -1,0 +1,1 @@
+using System.Windows; namespace Ambrosia.ConnectionManager; public partial class App : Application { }
