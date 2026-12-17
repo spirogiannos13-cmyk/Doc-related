@@ -58,10 +58,10 @@ SELECT
     N'Κίνηση POS' AS Source,
     CONVERT(nvarchar(100), t.SalesTransNoteNo) AS DocumentNumber,
     CONVERT(nvarchar(100), t.SalesTransNoteCode) AS Series,
-    COALESCE(t.SalesTransRealDate, t.SalesTransInitDate) AS DocumentDate,
-    CONVERT(decimal(19, 2), t.SalesTransFinNetVal) AS NetValue,
-    CONVERT(decimal(19, 2), t.SalesTransFinVatVal) AS VatValue,
-    CONVERT(decimal(19, 2), t.SalesTransFinPayVal) AS GrossValue,
+    t.DocumentDate,
+    CONVERT(decimal(19, 2), MAX(t.SalesTransFinNetVal)) AS NetValue,
+    CONVERT(decimal(19, 2), MAX(t.SalesTransFinVatVal)) AS VatValue,
+    CONVERT(decimal(19, 2), MAX(t.SalesTransFinPayVal)) AS GrossValue,
     CAST(NULL AS nvarchar(100)) AS Mark,
     CONVERT(nvarchar(50), t.SalesTransPosUID) AS Uid,
     CAST(NULL AS nvarchar(4000)) AS ProviderLink,
@@ -70,9 +70,16 @@ SELECT
     CAST(NULL AS int) AS NoteHdrOid,
     CAST(NULL AS int) AS SNoteHdrOid,
     CAST(NULL AS int) AS SalesTransPosHdr
-FROM dbo.TblSnSalesTrans AS t
-WHERE CONVERT(nvarchar(100), t.SalesTransNoteNo) = @number
-   OR CONVERT(nvarchar(100), t.SalesTransNoteCode) = @number
+FROM (
+    SELECT SalesTransNoteNo, SalesTransNoteCode,
+           COALESCE(SalesTransRealDate, SalesTransInitDate) AS DocumentDate,
+           SalesTransPosUID, SalesStationOID, FinYearOID,
+           SalesTransFinNetVal, SalesTransFinVatVal, SalesTransFinPayVal
+    FROM dbo.TblSnSalesTrans
+    WHERE SalesTransNoteNo = TRY_CONVERT(int, @number)
+) AS t
+GROUP BY t.SalesTransNoteNo, t.SalesTransNoteCode, t.DocumentDate,
+         t.SalesTransPosUID, t.SalesStationOID, t.FinYearOID
 
 UNION ALL
 
@@ -80,10 +87,10 @@ SELECT
     N'Κίνηση POS (ιστορικό)' AS Source,
     CONVERT(nvarchar(100), t.SalesTransNoteNo) AS DocumentNumber,
     CONVERT(nvarchar(100), t.SalesTransNoteCode) AS Series,
-    COALESCE(t.SalesTransRealDate, t.SalesTransInitDate) AS DocumentDate,
-    CONVERT(decimal(19, 2), t.SalesTransFinNetVal) AS NetValue,
-    CONVERT(decimal(19, 2), t.SalesTransFinVatVal) AS VatValue,
-    CONVERT(decimal(19, 2), t.SalesTransFinPayVal) AS GrossValue,
+    t.DocumentDate,
+    CONVERT(decimal(19, 2), MAX(t.SalesTransFinNetVal)) AS NetValue,
+    CONVERT(decimal(19, 2), MAX(t.SalesTransFinVatVal)) AS VatValue,
+    CONVERT(decimal(19, 2), MAX(t.SalesTransFinPayVal)) AS GrossValue,
     CAST(NULL AS nvarchar(100)) AS Mark,
     CONVERT(nvarchar(50), t.SalesTransPosUID) AS Uid,
     CAST(NULL AS nvarchar(4000)) AS ProviderLink,
@@ -92,9 +99,16 @@ SELECT
     CAST(NULL AS int) AS NoteHdrOid,
     CAST(NULL AS int) AS SNoteHdrOid,
     CAST(NULL AS int) AS SalesTransPosHdr
-FROM dbo.TblSnSalesTransHist AS t
-WHERE CONVERT(nvarchar(100), t.SalesTransNoteNo) = @number
-   OR CONVERT(nvarchar(100), t.SalesTransNoteCode) = @number
+FROM (
+    SELECT SalesTransNoteNo, SalesTransNoteCode,
+           COALESCE(SalesTransRealDate, SalesTransInitDate) AS DocumentDate,
+           SalesTransPosUID, SalesStationOID, FinYearOID,
+           SalesTransFinNetVal, SalesTransFinVatVal, SalesTransFinPayVal
+    FROM dbo.TblSnSalesTransHist
+    WHERE SalesTransNoteNo = TRY_CONVERT(int, @number)
+) AS t
+GROUP BY t.SalesTransNoteNo, t.SalesTransNoteCode, t.DocumentDate,
+         t.SalesTransPosUID, t.SalesStationOID, t.FinYearOID
 
 UNION ALL
 
