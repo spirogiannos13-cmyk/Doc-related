@@ -67,7 +67,7 @@ SELECT
     CONVERT(decimal(19, 2), MAX(t.SalesTransFinVatVal)) AS VatValue,
     CONVERT(decimal(19, 2), MAX(t.SalesTransFinPayVal)) AS GrossValue,
     CAST(NULL AS nvarchar(100)) AS Mark,
-    CONVERT(nvarchar(50), t.SalesTransPosUID) AS Uid,
+    CONVERT(nvarchar(50), MAX(t.SalesTransPosUID)) AS Uid,
     CAST(NULL AS nvarchar(4000)) AS ProviderLink,
     N'POS' AS Status,
     CAST(NULL AS nvarchar(800)) AS ErrorMessage,
@@ -83,7 +83,7 @@ FROM (
     WHERE SalesTransNoteNo = @documentNumber
 ) AS t
 GROUP BY t.SalesTransNoteNo, t.SalesTransNoteCode, t.DocumentDate,
-         t.SalesTransPosUID, t.SalesStationOID, t.FinYearOID
+         t.SalesStationOID, t.FinYearOID
 
 UNION ALL
 

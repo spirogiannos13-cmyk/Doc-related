@@ -10,6 +10,7 @@ public partial class DocumentSearchWindow : Window
 {
     private readonly ConnectionProfile _profile;
     private readonly DocumentSearchService _searchService = new();
+    private bool _trustServerCertificateForSession;
 
     public DocumentSearchWindow(ConnectionProfile profile)
     {
@@ -46,7 +47,7 @@ public partial class DocumentSearchWindow : Window
             IReadOnlyList<DocumentSearchResult> results;
             try
             {
-                results = await _searchService.SearchAsync(_profile, number);
+                results = await _searchService.SearchAsync(_profile, number, trustServerCertificateOverride: _trustServerCertificateForSession ? true : null);
             }
             catch (Exception ex) when (!_profile.TrustServerCertificate && SqlConnectionTester.IsCertificateTrustError(ex))
             {
@@ -61,6 +62,7 @@ public partial class DocumentSearchWindow : Window
                 if (choice != MessageBoxResult.Yes)
                     throw;
 
+                _trustServerCertificateForSession = true;
                 StatusText.Text = "Επανάληψη αναζήτησης...";
                 results = await _searchService.SearchAsync(_profile, number, trustServerCertificateOverride: true);
             }
