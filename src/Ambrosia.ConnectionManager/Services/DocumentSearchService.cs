@@ -50,7 +50,7 @@ SELECT
 FROM dbo.TblSnNoteHdr AS h
 WHERE CONVERT(nvarchar(100), h.NoteHdrNo) = @number
    OR h.NoteHdrExternalNo = @number
-   OR h.NoteHdrSr = @number
+
 
 UNION ALL
 
@@ -131,7 +131,7 @@ SELECT
     r.MyDATA_ResponseSalesTransPosHdr AS SalesTransPosHdr
 FROM dbo.TblSnMyDATA_Response AS r
 WHERE r.MyDATA_ResponseInvoiceNumber = @number
-   OR r.MyDATA_ResponseInvoiceSeries = @number
+
    OR r.MyDATA_ResponseInvoiceMARK = @number
    OR r.MyDATA_ResponseInvoiceUID = @number
 
