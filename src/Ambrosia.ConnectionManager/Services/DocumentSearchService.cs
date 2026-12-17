@@ -1,5 +1,7 @@
 using System.Data;
 using System.Globalization;
+using System.Data;
+using System.Globalization;
 using Ambrosia.ConnectionManager.Models;
 using Microsoft.Data.SqlClient;
 
@@ -107,7 +109,7 @@ FROM (
            SalesTransPosUID, SalesStationOID, FinYearOID,
            SalesTransFinNetVal, SalesTransFinVatVal, SalesTransFinPayVal
     FROM dbo.TblSnSalesTransHist
-    WHERE SalesTransNoteNo = TRY_CONVERT(int, @number)
+    WHERE SalesTransNoteNo = @documentNumber
 ) AS t
 GROUP BY t.SalesTransNoteNo, t.SalesTransNoteCode, t.DocumentDate,
          t.SalesTransPosUID, t.SalesStationOID, t.FinYearOID
