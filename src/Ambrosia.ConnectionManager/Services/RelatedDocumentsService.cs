@@ -149,10 +149,10 @@ GROUP BY p.SalesTransPosHdr, response.MyDATA_ResponseInvoiceMARK, response.MyDAT
             if (documents.TryGetValue(edge.Next, out var info))
                 nextGroup.Children.Add(BuildBranch(info, edges, documents, walkToPrevious: false, new HashSet<int> { selectedHeader, info.HeaderId }, 1));
 
-        if (previousGroup.Children.Count > 0)
-            root.Children.Add(previousGroup);
-        if (nextGroup.Children.Count > 0)
-            root.Children.Add(nextGroup);
+        foreach (var node in previousGroup.Children)
+            root.Children.Add(node);
+        foreach (var node in nextGroup.Children)
+            root.Children.Add(node);
 
         return new RelatedDocumentsGraph
         {
