@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using Ambrosia.ConnectionManager.Models;
 using Ambrosia.ConnectionManager.Services;
@@ -33,8 +32,6 @@ public partial class RelatedDocumentsWindow : Window
             StatusText.Text = graph.PreviousCount + graph.NextCount == 0
                 ? "Δεν βρέθηκαν συσχετισμένα παραστατικά."
                 : "Επίλεξε παραστατικό και πάτησε «Άνοιγμα στην αναζήτηση» ή κάνε διπλό κλικ.";
-            if (RelationsTree.Items.Count > 0)
-                RelationsTree.ExpandSubtree(RelationsTree.Items[0]);
         }
         catch (Exception ex)
         {
