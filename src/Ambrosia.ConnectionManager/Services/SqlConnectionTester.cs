@@ -27,7 +27,10 @@ public static class SqlConnectionTester
    if (message.Contains("certificate chain", StringComparison.OrdinalIgnoreCase) ||
        message.Contains("certificate was issued by an authority", StringComparison.OrdinalIgnoreCase) ||
        message.Contains("remote certificate is invalid", StringComparison.OrdinalIgnoreCase) ||
-       message.Contains("untrusted root", StringComparison.OrdinalIgnoreCase))
+       message.Contains("untrusted root", StringComparison.OrdinalIgnoreCase) ||
+       message.Contains("αλυσίδα πιστοποιητικού", StringComparison.OrdinalIgnoreCase) ||
+       message.Contains("μη αξιόπιστη αρχή", StringComparison.OrdinalIgnoreCase) ||
+       message.Contains("μη έμπιστη αρχή", StringComparison.OrdinalIgnoreCase))
     return true;
   }
   return false;
