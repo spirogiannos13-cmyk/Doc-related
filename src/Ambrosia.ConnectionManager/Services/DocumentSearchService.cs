@@ -58,94 +58,134 @@ WHERE CONVERT(nvarchar(100), h.NoteHdrNo) = @number
 UNION ALL
 
 SELECT
-    COALESCE(MAX(nt.NoteTypeDescr), N'Κίνηση POS') AS Source,
-    CONVERT(nvarchar(100), t.SalesTransNoteNo) AS DocumentNumber,
-    CONVERT(nvarchar(100), t.SalesTransNoteCode) AS Series,
-    t.DocumentDate,
-    CONVERT(decimal(19, 2), MAX(t.SalesTransFinNetVal)) AS NetValue,
-    CONVERT(decimal(19, 2), MAX(t.SalesTransFinVatVal)) AS VatValue,
-    CONVERT(decimal(19, 2), MAX(t.SalesTransFinPayVal)) AS GrossValue,
-    CAST(NULL AS nvarchar(100)) AS Mark,
-    CONVERT(nvarchar(50), MAX(t.SalesTransPosUID)) AS Uid,
-    CAST(NULL AS nvarchar(4000)) AS ProviderLink,
-    N'POS' AS Status,
-    CAST(NULL AS nvarchar(800)) AS ErrorMessage,
+    pos.Source,
+    pos.DocumentNumber,
+    pos.Series,
+    pos.DocumentDate,
+    pos.NetValue,
+    pos.VatValue,
+    pos.GrossValue,
+    response.MyDATA_ResponseInvoiceMARK AS Mark,
+    COALESCE(response.MyDATA_ResponseInvoiceUID, pos.Uid) AS Uid,
+    response.MyDATA_ResponseProviderQRCodeLink AS ProviderLink,
+    COALESCE(response.MyDATA_ResponseStatusCode, N'POS') AS Status,
+    response.MyDATA_ResponseErrorMessage AS ErrorMessage,
     CAST(NULL AS int) AS NoteHdrOid,
-    CAST(NULL AS int) AS SNoteHdrOid,
-    t.SalesTransPosHdr AS SalesTransPosHdr
+    response.SNoteHdrOID AS SNoteHdrOid,
+    pos.SalesTransPosHdr
 FROM (
     SELECT
-        p.SalesTransPosHdr,
-        s.SalesTransOID,
-        s.SalesTransNoteNo,
-        s.SalesTransNoteCode,
-        COALESCE(s.SalesTransRealDate, s.SalesTransInitDate) AS DocumentDate,
-        s.SalesTransPosUID,
-        s.SalesStationOID,
-        s.FinYearOID,
-        s.SalesTransFinNetVal,
-        s.SalesTransFinVatVal,
-        s.SalesTransFinPayVal
-    FROM dbo.TblSnSalesTrans AS s
-    INNER JOIN dbo.TblSnSalesTransPos AS p
-        ON p.SalesTransOID = s.SalesTransOID
-    WHERE s.SalesTransNoteNo = @documentNumber
-) AS t
-LEFT JOIN dbo.TblSnNoteType AS nt
-    ON nt.NoteTypeOID = t.SalesTransNoteCode
-GROUP BY
-    t.SalesTransPosHdr,
-    t.SalesTransNoteNo,
-    t.SalesTransNoteCode,
-    t.DocumentDate,
-    t.SalesStationOID,
-    t.FinYearOID
+        COALESCE(MAX(nt.NoteTypeDescr), N'Κίνηση POS') AS Source,
+        CONVERT(nvarchar(100), t.SalesTransNoteNo) AS DocumentNumber,
+        CONVERT(nvarchar(100), t.SalesTransNoteCode) AS Series,
+        t.DocumentDate,
+        CONVERT(decimal(19, 2), MAX(t.SalesTransFinNetVal)) AS NetValue,
+        CONVERT(decimal(19, 2), MAX(t.SalesTransFinVatVal)) AS VatValue,
+        CONVERT(decimal(19, 2), MAX(t.SalesTransFinPayVal)) AS GrossValue,
+        CONVERT(nvarchar(50), MAX(t.SalesTransPosUID)) AS Uid,
+        t.SalesTransPosHdr
+    FROM (
+        SELECT
+            p.SalesTransPosHdr,
+            s.SalesTransOID,
+            s.SalesTransNoteNo,
+            s.SalesTransNoteCode,
+            COALESCE(s.SalesTransRealDate, s.SalesTransInitDate) AS DocumentDate,
+            s.SalesTransPosUID,
+            s.SalesTransFinNetVal,
+            s.SalesTransFinVatVal,
+            s.SalesTransFinPayVal
+        FROM dbo.TblSnSalesTrans AS s
+        INNER JOIN dbo.TblSnSalesTransPos AS p
+            ON p.SalesTransOID = s.SalesTransOID
+        WHERE s.SalesTransNoteNo = @documentNumber
+    ) AS t
+    LEFT JOIN dbo.TblSnNoteType AS nt
+        ON nt.NoteTypeOID = t.SalesTransNoteCode
+    GROUP BY
+        t.SalesTransPosHdr,
+        t.SalesTransNoteNo,
+        t.SalesTransNoteCode,
+        t.DocumentDate
+) AS pos
+OUTER APPLY (
+    SELECT TOP (1)
+        r.MyDATA_ResponseInvoiceMARK,
+        r.MyDATA_ResponseInvoiceUID,
+        r.MyDATA_ResponseProviderQRCodeLink,
+        r.MyDATA_ResponseStatusCode,
+        r.MyDATA_ResponseErrorMessage,
+        r.SNoteHdrOID
+    FROM dbo.TblSnMyDATA_Response AS r
+    WHERE r.MyDATA_ResponseSalesTransPosHdr = pos.SalesTransPosHdr
+    ORDER BY r.MyDATA_ResponseOID DESC
+) AS response
 
 UNION ALL
 
 SELECT
-    COALESCE(MAX(nt.NoteTypeDescr), N'Κίνηση POS (ιστορικό)') AS Source,
-    CONVERT(nvarchar(100), t.SalesTransNoteNo) AS DocumentNumber,
-    CONVERT(nvarchar(100), t.SalesTransNoteCode) AS Series,
-    t.DocumentDate,
-    CONVERT(decimal(19, 2), MAX(t.SalesTransFinNetVal)) AS NetValue,
-    CONVERT(decimal(19, 2), MAX(t.SalesTransFinVatVal)) AS VatValue,
-    CONVERT(decimal(19, 2), MAX(t.SalesTransFinPayVal)) AS GrossValue,
-    CAST(NULL AS nvarchar(100)) AS Mark,
-    CONVERT(nvarchar(50), MAX(t.SalesTransPosUID)) AS Uid,
-    CAST(NULL AS nvarchar(4000)) AS ProviderLink,
-    N'POS - Ιστορικό' AS Status,
-    CAST(NULL AS nvarchar(800)) AS ErrorMessage,
+    pos.Source,
+    pos.DocumentNumber,
+    pos.Series,
+    pos.DocumentDate,
+    pos.NetValue,
+    pos.VatValue,
+    pos.GrossValue,
+    response.MyDATA_ResponseInvoiceMARK AS Mark,
+    COALESCE(response.MyDATA_ResponseInvoiceUID, pos.Uid) AS Uid,
+    response.MyDATA_ResponseProviderQRCodeLink AS ProviderLink,
+    COALESCE(response.MyDATA_ResponseStatusCode, N'POS - Ιστορικό') AS Status,
+    response.MyDATA_ResponseErrorMessage AS ErrorMessage,
     CAST(NULL AS int) AS NoteHdrOid,
-    CAST(NULL AS int) AS SNoteHdrOid,
-    t.SalesTransPosHdr AS SalesTransPosHdr
+    response.SNoteHdrOID AS SNoteHdrOid,
+    pos.SalesTransPosHdr
 FROM (
     SELECT
-        p.SalesTransPosHdr,
-        s.SalesTransOID,
-        s.SalesTransNoteNo,
-        s.SalesTransNoteCode,
-        COALESCE(s.SalesTransRealDate, s.SalesTransInitDate) AS DocumentDate,
-        s.SalesTransPosUID,
-        s.SalesStationOID,
-        s.FinYearOID,
-        s.SalesTransFinNetVal,
-        s.SalesTransFinVatVal,
-        s.SalesTransFinPayVal
-    FROM dbo.TblSnSalesTransHist AS s
-    INNER JOIN dbo.TblSnSalesTransPosHist AS p
-        ON p.SalesTransOID = s.SalesTransOID
-    WHERE s.SalesTransNoteNo = @documentNumber
-) AS t
-LEFT JOIN dbo.TblSnNoteType AS nt
-    ON nt.NoteTypeOID = t.SalesTransNoteCode
-GROUP BY
-    t.SalesTransPosHdr,
-    t.SalesTransNoteNo,
-    t.SalesTransNoteCode,
-    t.DocumentDate,
-    t.SalesStationOID,
-    t.FinYearOID
+        COALESCE(MAX(nt.NoteTypeDescr), N'Κίνηση POS (ιστορικό)') AS Source,
+        CONVERT(nvarchar(100), t.SalesTransNoteNo) AS DocumentNumber,
+        CONVERT(nvarchar(100), t.SalesTransNoteCode) AS Series,
+        t.DocumentDate,
+        CONVERT(decimal(19, 2), MAX(t.SalesTransFinNetVal)) AS NetValue,
+        CONVERT(decimal(19, 2), MAX(t.SalesTransFinVatVal)) AS VatValue,
+        CONVERT(decimal(19, 2), MAX(t.SalesTransFinPayVal)) AS GrossValue,
+        CONVERT(nvarchar(50), MAX(t.SalesTransPosUID)) AS Uid,
+        t.SalesTransPosHdr
+    FROM (
+        SELECT
+            p.SalesTransPosHdr,
+            s.SalesTransOID,
+            s.SalesTransNoteNo,
+            s.SalesTransNoteCode,
+            COALESCE(s.SalesTransRealDate, s.SalesTransInitDate) AS DocumentDate,
+            s.SalesTransPosUID,
+            s.SalesTransFinNetVal,
+            s.SalesTransFinVatVal,
+            s.SalesTransFinPayVal
+        FROM dbo.TblSnSalesTransHist AS s
+        INNER JOIN dbo.TblSnSalesTransPosHist AS p
+            ON p.SalesTransOID = s.SalesTransOID
+        WHERE s.SalesTransNoteNo = @documentNumber
+    ) AS t
+    LEFT JOIN dbo.TblSnNoteType AS nt
+        ON nt.NoteTypeOID = t.SalesTransNoteCode
+    GROUP BY
+        t.SalesTransPosHdr,
+        t.SalesTransNoteNo,
+        t.SalesTransNoteCode,
+        t.DocumentDate
+) AS pos
+OUTER APPLY (
+    SELECT TOP (1)
+        r.MyDATA_ResponseInvoiceMARK,
+        r.MyDATA_ResponseInvoiceUID,
+        r.MyDATA_ResponseProviderQRCodeLink,
+        r.MyDATA_ResponseStatusCode,
+        r.MyDATA_ResponseErrorMessage,
+        r.SNoteHdrOID
+    FROM dbo.TblSnMyDATA_Response AS r
+    WHERE r.MyDATA_ResponseSalesTransPosHdr = pos.SalesTransPosHdr
+    ORDER BY r.MyDATA_ResponseOID DESC
+) AS response
 
 UNION ALL
 
