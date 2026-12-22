@@ -21,7 +21,7 @@ public sealed class DocumentSearchService
             InitialCatalog = profile.Database,
             IntegratedSecurity = profile.IntegratedSecurity,
             Encrypt = profile.Encrypt,
-            TrustServerCertificate = trustServerCertificateOverride ?? profile.TrustServerCertificate,
+            TrustServerCertificate = trustServerCertificateOverride ?? (profile.TrustServerCertificate || SqlConnectionTester.TrustServerCertificateForSession),
             ConnectTimeout = 8,
             ApplicationName = "Ambrosia Document Explorer"
         };
