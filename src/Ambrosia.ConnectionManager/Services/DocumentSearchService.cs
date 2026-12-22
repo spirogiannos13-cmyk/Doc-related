@@ -36,7 +36,7 @@ public sealed class DocumentSearchService
 SET NOCOUNT ON;
 
 SELECT
-    N'Εμπορικό παραστατικό' AS Source,
+    COALESCE(nt.NoteTypeDescr, N'Εμπορικό παραστατικό') AS Source,
     CONVERT(nvarchar(100), h.NoteHdrNo) AS DocumentNumber,
     ISNULL(h.NoteHdrSr, N'') AS Series,
     COALESCE(h.NoteHdrIssueDate, h.NoteHdrPrnDate, h.NoteHdrInitDate) AS DocumentDate,
@@ -52,6 +52,7 @@ SELECT
     CAST(NULL AS int) AS SNoteHdrOid,
     CAST(NULL AS int) AS SalesTransPosHdr
 FROM dbo.TblSnNoteHdr AS h
+LEFT JOIN dbo.TblSnNoteType AS nt ON nt.NoteTypeOID = h.NoteTypeOID
 WHERE CONVERT(nvarchar(100), h.NoteHdrNo) = @number
    OR h.NoteHdrExternalNo = @number
 
