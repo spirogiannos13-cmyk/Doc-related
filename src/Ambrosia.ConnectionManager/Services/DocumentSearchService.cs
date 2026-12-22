@@ -92,7 +92,7 @@ OUTER APPLY (
         ON nt.NoteTypeOID = sh.NoteTypeOID
     WHERE p.SalesTransOID = t.SalesTransOID
 ) AS nt
-GROUP BY t.SalesTransNoteNo, t.SalesTransNoteCode, t.DocumentDate,
+GROUP BY t.SalesTransOID, t.SalesTransNoteNo, t.SalesTransNoteCode, t.DocumentDate,
          t.SalesStationOID, t.FinYearOID
 
 UNION ALL
