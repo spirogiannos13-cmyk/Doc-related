@@ -240,6 +240,8 @@ public partial class MainWindow : Window
         DetailNumberText.Text = node.DocumentNumber;
         DetailHeaderText.Text = node.HeaderId?.ToString() ?? "—";
         DetailDateText.Text = node.DocumentDate?.ToString("dd/MM/yyyy HH:mm") ?? "—";
+        DetailNetText.Text = node.NetValue.HasValue ? $"{node.NetValue.Value:N2} €" : "—";
+        DetailVatText.Text = node.VatValue.HasValue ? $"{node.VatValue.Value:N2} €" : "—";
         DetailTotalText.Text = node.GrossValue.HasValue ? $"{node.GrossValue.Value:N2} €" : "—";
         DetailMarkText.Text = string.IsNullOrWhiteSpace(node.Mark) ? "Δεν υπάρχει MARK" : node.Mark;
         DetailStatusText.Text = string.IsNullOrWhiteSpace(node.Status) ? "Άγνωστη κατάσταση" : node.Status;
