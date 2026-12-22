@@ -12,6 +12,7 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="{Binding DocumentType}" FontSize="14" FontWeight="SemiBold" Foreground="#173D2C"/>
+                        <TextBlock Text="{Binding Direction}" Margin="0,2,0,0" FontSize="10" Foreground="#176B45"/>
                         <TextBlock Text="{Binding Subtitle}" Margin="0,4,0,0" FontSize="11" Foreground="#66766D"/>
                         <TextBlock Text="{Binding FinancialSummary}" Margin="0,5,0,0" FontSize="11" Foreground="#263B31"/>
                     </StackPanel>
@@ -26,6 +27,7 @@
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <Border Background="White" BorderBrush="#E3EAE6" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,14">
             <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel>
                     <TextBlock Text="Ambrosia Document Explorer" FontSize="25" FontWeight="SemiBold" Foreground="#172B24"/>
                     <TextBlock x:Name="ConnectionInfoText" Text="Δεν υπάρχει ενεργή σύνδεση" Margin="0,4,0,0" Foreground="#718078" FontSize="12"/>
