@@ -190,7 +190,16 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void OpenRelatedDocuments_Click(object sender, RoutedEventArgs e)
+    private async void ResultsGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ResultsGrid.SelectedItem is DocumentSearchResult)
+            await OpenRelatedDocumentsAsync();
+    }
+
+    private async void OpenRelatedDocuments_Click(object sender, RoutedEventArgs e) =>
+        await OpenRelatedDocumentsAsync();
+
+    private async Task OpenRelatedDocumentsAsync()
     {
         if (_activeProfile is null || ResultsGrid.SelectedItem is not DocumentSearchResult result)
         {
@@ -247,7 +256,16 @@ public partial class MainWindow : Window
         DetailStatusText.Text = string.IsNullOrWhiteSpace(node.Status) ? "Άγνωστη κατάσταση" : node.Status;
     }
 
-    private async void OpenRelatedInSearch_Click(object sender, RoutedEventArgs e)
+    private async void RelationsTree_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (_selectedRelatedNode is not null && _selectedRelatedNode.HeaderId.HasValue)
+            await OpenRelatedDocumentAsync();
+    }
+
+    private async void OpenRelatedInSearch_Click(object sender, RoutedEventArgs e) =>
+        await OpenRelatedDocumentAsync();
+
+    private async Task OpenRelatedDocumentAsync()
     {
         if (_selectedRelatedNode is null || !_selectedRelatedNode.HeaderId.HasValue)
             return;
