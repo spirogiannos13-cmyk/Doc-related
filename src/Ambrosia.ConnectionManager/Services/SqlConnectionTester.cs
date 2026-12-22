@@ -3,11 +3,13 @@ using Ambrosia.ConnectionManager.Models;
 namespace Ambrosia.ConnectionManager.Services;
 public static class SqlConnectionTester
 {
+ public static bool TrustServerCertificateForSession { get; private set; }
+ public static void ApproveCertificateForSession() => TrustServerCertificateForSession = true;
  public static async Task TestAsync(ConnectionProfile profile, CancellationToken token = default, bool? trustServerCertificateOverride = null) {
   var builder = new SqlConnectionStringBuilder {
    DataSource = profile.Server, InitialCatalog = profile.Database, IntegratedSecurity = profile.IntegratedSecurity,
    Encrypt = profile.Encrypt,
-   TrustServerCertificate = trustServerCertificateOverride ?? profile.TrustServerCertificate,
+   TrustServerCertificate = trustServerCertificateOverride ?? (profile.TrustServerCertificate || TrustServerCertificateForSession),
    ConnectTimeout = 8,
    ApplicationName = "Ambrosia Document Explorer"
   };
