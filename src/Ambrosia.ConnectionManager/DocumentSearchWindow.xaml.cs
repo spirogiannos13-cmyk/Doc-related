@@ -85,6 +85,32 @@ public partial class DocumentSearchWindow : Window
         }
     }
 
+    private void OpenRelatedDocuments_Click(object sender, RoutedEventArgs e)
+    {
+        if (ResultsGrid.SelectedItem is not DocumentSearchResult result)
+        {
+            MessageBox.Show("Επίλεξε πρώτα ένα παραστατικό από τα αποτελέσματα.", "Σχετικά παραστατικά",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        if (!result.SalesTransPosHdr.HasValue)
+        {
+            MessageBox.Show(
+                "Η συγκεκριμένη εγγραφή δεν διαθέτει POS header. Στην παρούσα έκδοση οι συσχετίσεις έχουν επιβεβαιωθεί μέσω των ενεργών πινάκων POS.",
+                "Σχετικά παραστατικά", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var window = new RelatedDocumentsWindow(_profile, result.SalesTransPosHdr.Value) { Owner = this };
+        window.OpenDocumentRequested += async documentNumber =>
+        {
+            NumberBox.Text = documentNumber;
+            await SearchAsync();
+        };
+        window.ShowDialog();
+    }
+
     private void OpenProvider_Click(object sender, RoutedEventArgs e)
     {
         if (ResultsGrid.SelectedItem is not DocumentSearchResult result ||
@@ -101,7 +127,8 @@ public partial class DocumentSearchWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Αδυναμία ανοίγματος συνδέσμου", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(ex.Message, "Αδυναμία ανοίγματος συνδέσμου παρόχου",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 }
