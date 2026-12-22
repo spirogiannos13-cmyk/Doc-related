@@ -65,6 +65,10 @@ public partial class DocumentSearchWindow : Window
                 _trustServerCertificateForSession = true;
                 SqlConnectionTester.ApproveCertificateForSession();
                 _profile.TrustServerCertificate = true;
+                new ProfileStore().Save(new ProfileStore().Load().Select(p =>
+                    string.Equals(p.UdlPath, _profile.UdlPath, StringComparison.OrdinalIgnoreCase)
+                        ? _profile
+                        : p));
                 StatusText.Text = "Επανάληψη αναζήτησης...";
                 results = await _searchService.SearchAsync(_profile, number, trustServerCertificateOverride: true);
             }

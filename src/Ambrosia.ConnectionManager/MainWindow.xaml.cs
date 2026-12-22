@@ -27,7 +27,10 @@ public partial class MainWindow : Window
    var (profile, password) = UdlReader.Read(path);
    if (!profile.IntegratedSecurity) profile.ProtectedPassword = ProfileStore.Protect(password);
    var old = _profiles.FirstOrDefault(p => string.Equals(p.UdlPath, profile.UdlPath, StringComparison.OrdinalIgnoreCase));
-   if (old != null) _profiles.Remove(old);
+   if (old != null) {
+    profile.TrustServerCertificate = old.TrustServerCertificate;
+    _profiles.Remove(old);
+   }
    _profiles.Add(profile); _store.Save(_profiles); ProfilesGrid.SelectedItem = profile;
   } catch (Exception ex) { MessageBox.Show(ex.Message, "Αδυναμία ανάγνωσης UDL", MessageBoxButton.OK, MessageBoxImage.Warning); }
  }
@@ -52,6 +55,7 @@ public partial class MainWindow : Window
     StatusText.Text = $"Νέα προσπάθεια σύνδεσης με {profile.Server}...";
     SqlConnectionTester.ApproveCertificateForSession();
     profile.TrustServerCertificate = true;
+    _store.Save(_profiles);
     await SqlConnectionTester.TestAsync(profile);
    }
    StatusText.Text = $"Επιτυχής σύνδεση στη βάση {profile.Database}.";
