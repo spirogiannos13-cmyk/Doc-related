@@ -50,6 +50,7 @@ public partial class MainWindow : Window
      "Μη έμπιστο πιστοποιητικό SQL Server", MessageBoxButton.YesNo, MessageBoxImage.Warning);
     if (choice != MessageBoxResult.Yes) throw;
     StatusText.Text = $"Νέα προσπάθεια σύνδεσης με {profile.Server}...";
+    SqlConnectionTester.ApproveCertificateForSession();
     profile.TrustServerCertificate = true;
     await SqlConnectionTester.TestAsync(profile);
    }
