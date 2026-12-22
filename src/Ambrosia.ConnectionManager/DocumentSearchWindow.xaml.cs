@@ -63,6 +63,7 @@ public partial class DocumentSearchWindow : Window
                     throw;
 
                 _trustServerCertificateForSession = true;
+                _profile.TrustServerCertificate = true;
                 StatusText.Text = "Επανάληψη αναζήτησης...";
                 results = await _searchService.SearchAsync(_profile, number, trustServerCertificateOverride: true);
             }
