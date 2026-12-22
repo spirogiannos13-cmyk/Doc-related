@@ -74,17 +74,24 @@ SELECT
     CAST(NULL AS int) AS SNoteHdrOid,
     CAST(NULL AS int) AS SalesTransPosHdr
 FROM (
-    SELECT SalesTransNoteNo, SalesTransNoteCode,
+    SELECT SalesTransOID, SalesTransNoteNo, SalesTransNoteCode,
            COALESCE(SalesTransRealDate, SalesTransInitDate) AS DocumentDate,
            SalesTransPosUID, SalesStationOID, FinYearOID,
            SalesTransFinNetVal, SalesTransFinVatVal, SalesTransFinPayVal
     FROM dbo.TblSnSalesTrans
     WHERE SalesTransNoteNo = @documentNumber
 ) AS t
-LEFT JOIN dbo.TblSnSNoteHdr AS sh
-    ON sh.SNoteHdrNo = t.SalesTransNoteNo
-   AND sh.SNoteHdrSr = t.SalesTransNoteCode
-LEFT JOIN dbo.TblSnNoteType AS nt ON nt.NoteTypeOID = sh.NoteTypeOID
+OUTER APPLY (
+    SELECT MAX(nt.NoteTypeDescr) AS NoteTypeDescr
+    FROM dbo.TblSnSalesTransPos AS p
+    INNER JOIN dbo.TblSnPOSTransactions AS pt
+        ON pt.POSTransSalesTransPosHdr = p.SalesTransPosHdr
+    INNER JOIN dbo.TblSnSNoteHdr AS sh
+        ON sh.SNoteHdrOID = pt.SNoteHdrOID
+    INNER JOIN dbo.TblSnNoteType AS nt
+        ON nt.NoteTypeOID = sh.NoteTypeOID
+    WHERE p.SalesTransOID = t.SalesTransOID
+) AS nt
 GROUP BY t.SalesTransNoteNo, t.SalesTransNoteCode, t.DocumentDate,
          t.SalesStationOID, t.FinYearOID
 
@@ -107,17 +114,24 @@ SELECT
     CAST(NULL AS int) AS SNoteHdrOid,
     CAST(NULL AS int) AS SalesTransPosHdr
 FROM (
-    SELECT SalesTransNoteNo, SalesTransNoteCode,
+    SELECT SalesTransOID, SalesTransNoteNo, SalesTransNoteCode,
            COALESCE(SalesTransRealDate, SalesTransInitDate) AS DocumentDate,
            SalesTransPosUID, SalesStationOID, FinYearOID,
            SalesTransFinNetVal, SalesTransFinVatVal, SalesTransFinPayVal
     FROM dbo.TblSnSalesTransHist
     WHERE SalesTransNoteNo = @documentNumber
 ) AS t
-LEFT JOIN dbo.TblSnSNoteHdr AS sh
-    ON sh.SNoteHdrNo = t.SalesTransNoteNo
-   AND sh.SNoteHdrSr = t.SalesTransNoteCode
-LEFT JOIN dbo.TblSnNoteType AS nt ON nt.NoteTypeOID = sh.NoteTypeOID
+OUTER APPLY (
+    SELECT MAX(nt.NoteTypeDescr) AS NoteTypeDescr
+    FROM dbo.TblSnSalesTransPosHist AS p
+    INNER JOIN dbo.TblSnPOSTransactions AS pt
+        ON pt.POSTransSalesTransPosHdr = p.SalesTransPosHdr
+    INNER JOIN dbo.TblSnSNoteHdr AS sh
+        ON sh.SNoteHdrOID = pt.SNoteHdrOID
+    INNER JOIN dbo.TblSnNoteType AS nt
+        ON nt.NoteTypeOID = sh.NoteTypeOID
+    WHERE p.SalesTransOID = t.SalesTransOID
+) AS nt
 GROUP BY t.SalesTransNoteNo, t.SalesTransNoteCode, t.DocumentDate,
          t.SalesTransPosUID, t.SalesStationOID, t.FinYearOID
 
