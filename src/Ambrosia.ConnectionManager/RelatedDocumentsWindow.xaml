@@ -1,0 +1,40 @@
+<Window x:Class="Ambrosia.ConnectionManager.RelatedDocumentsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:Ambrosia.ConnectionManager.Services"
+        Title="Ambrosia Document Explorer — Σχετικά παραστατικά"
+        Height="680" Width="980" MinHeight="500" MinWidth="720"
+        WindowStartupLocation="CenterOwner" Background="#F3F6F4"
+        FontFamily="Segoe UI" UseLayoutRounding="True">
+    <Window.Resources>
+        <HierarchicalDataTemplate DataType="{x:Type models:RelatedDocumentNode}" ItemsSource="{Binding Children}">
+            <TextBlock Text="{Binding Title}" Padding="4,5" Foreground="#263B31"/>
+        </HierarchicalDataTemplate>
+    </Window.Resources>
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Background="White" BorderBrush="#E3EAE6" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="Σχετικά παραστατικά" FontSize="23" FontWeight="SemiBold" Foreground="#172B24"/>
+                <TextBlock x:Name="SummaryText" Margin="0,5,0,0" Foreground="#718078" FontSize="12"
+                           Text="Φόρτωση αλυσίδας παραστατικών..."/>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="1" Background="White" BorderBrush="#E3EAE6" BorderThickness="1" CornerRadius="9" Padding="12">
+            <TreeView x:Name="RelationsTree" BorderThickness="0" SelectedItemChanged="RelationsTree_SelectedItemChanged"
+                      MouseDoubleClick="RelationsTree_MouseDoubleClick"/>
+        </Border>
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <TextBlock x:Name="StatusText" Text="Επίλεξε σχετικό παραστατικό. Με διπλό κλικ γίνεται αναζήτηση του αριθμού του."
+                       VerticalAlignment="Center" Foreground="#64746B" FontSize="12"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Άνοιγμα στην αναζήτηση" Click="OpenSelected_Click" Margin="0,0,8,0"/>
+                <Button Content="Κλείσιμο" Click="Close_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
