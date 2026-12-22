@@ -50,7 +50,8 @@ public partial class MainWindow : Window
      "Μη έμπιστο πιστοποιητικό SQL Server", MessageBoxButton.YesNo, MessageBoxImage.Warning);
     if (choice != MessageBoxResult.Yes) throw;
     StatusText.Text = $"Νέα προσπάθεια σύνδεσης με {profile.Server}...";
-    await SqlConnectionTester.TestAsync(profile, trustServerCertificateOverride: true);
+    profile.TrustServerCertificate = true;
+    await SqlConnectionTester.TestAsync(profile);
    }
    StatusText.Text = $"Επιτυχής σύνδεση στη βάση {profile.Database}.";
    MessageBox.Show($"Η σύνδεση με τη βάση «{profile.Database}» ήταν επιτυχής. Δεν εκτελέστηκε εντολή αλλαγής δεδομένων.", "Σύνδεση SQL Server", MessageBoxButton.OK, MessageBoxImage.Information);
