@@ -94,10 +94,12 @@
                             <TextBlock Text="Λεπτομέρειες επιλεγμένου" FontSize="18" FontWeight="SemiBold" Foreground="#173D2C" Margin="0,0,0,16"/>
                             <TextBlock x:Name="DetailTypeText" Text="Επίλεξε παραστατικό από την αλυσίδα" FontSize="19" FontWeight="Bold" TextWrapping="Wrap" Foreground="#172B24"/>
                             <TextBlock x:Name="DetailSubtitleText" Margin="0,8,0,18" Foreground="#718078"/>
-                            <UniformGrid Columns="2" Rows="3">
+                            <UniformGrid Columns="2" Rows="4">
                                 <StackPanel Margin="4"><TextBlock Text="Αριθμός" Foreground="#718078"/><TextBlock x:Name="DetailNumberText" FontSize="17" FontWeight="SemiBold"/></StackPanel>
                                 <StackPanel Margin="4"><TextBlock Text="Header ID" Foreground="#718078"/><TextBlock x:Name="DetailHeaderText" FontSize="17" FontWeight="SemiBold"/></StackPanel>
                                 <StackPanel Margin="4"><TextBlock Text="Ημερομηνία" Foreground="#718078"/><TextBlock x:Name="DetailDateText" FontSize="15" FontWeight="SemiBold"/></StackPanel>
+                                <StackPanel Margin="4"><TextBlock Text="Καθαρή αξία" Foreground="#718078"/><TextBlock x:Name="DetailNetText" FontSize="15" FontWeight="SemiBold"/></StackPanel>
+                                <StackPanel Margin="4"><TextBlock Text="ΦΠΑ" Foreground="#718078"/><TextBlock x:Name="DetailVatText" FontSize="15" FontWeight="SemiBold"/></StackPanel>
                                 <StackPanel Margin="4"><TextBlock Text="Σύνολο" Foreground="#718078"/><TextBlock x:Name="DetailTotalText" FontSize="17" FontWeight="SemiBold"/></StackPanel>
                                 <StackPanel Margin="4"><TextBlock Text="MARK" Foreground="#718078"/><TextBlock x:Name="DetailMarkText" TextWrapping="Wrap" FontSize="13"/></StackPanel>
                                 <StackPanel Margin="4"><TextBlock Text="Κατάσταση" Foreground="#718078"/><TextBlock x:Name="DetailStatusText" FontSize="13" TextWrapping="Wrap"/></StackPanel>
