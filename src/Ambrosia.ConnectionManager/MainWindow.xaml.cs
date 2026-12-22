@@ -33,6 +33,7 @@ public partial class MainWindow : Window
         ConnectionButton.BorderBrush = System.Windows.Media.Brushes.Firebrick;
         ConnectionInfoText.Text = "Δεν υπάρχει ενεργή σύνδεση";
         StatusText.Text = message;
+        SearchStatusText.Text = message;
         _activeProfile = null;
     }
 
@@ -45,6 +46,7 @@ public partial class MainWindow : Window
         ConnectionButton.BorderBrush = ConnectionButton.Background;
         ConnectionInfoText.Text = $"Σύνδεση: {profile.Server}  •  Βάση: {profile.Database}";
         StatusText.Text = $"Συνδέθηκε επιτυχώς στη βάση {profile.Database}.";
+        SearchStatusText.Text = $"Σύνδεση: {profile.Server}  •  Βάση: {profile.Database}";
     }
 
     private async void ConnectionButton_Click(object sender, RoutedEventArgs e)
@@ -154,6 +156,7 @@ public partial class MainWindow : Window
         if (_activeProfile is null)
         {
             StatusText.Text = "Πρέπει πρώτα να συνδεθείς σε βάση δεδομένων.";
+            SearchStatusText.Text = StatusText.Text;
             return;
         }
 
@@ -161,6 +164,7 @@ public partial class MainWindow : Window
         if (number.Length == 0)
         {
             StatusText.Text = "Πληκτρολόγησε αριθμό, σειρά, MARK ή UID.";
+            SearchStatusText.Text = StatusText.Text;
             NumberBox.Focus();
             return;
         }
@@ -168,6 +172,7 @@ public partial class MainWindow : Window
         try
         {
             StatusText.Text = "Αναζήτηση στη βάση...";
+            SearchStatusText.Text = StatusText.Text;
             ResultsGrid.ItemsSource = null;
             var results = await _searchService.SearchAsync(_activeProfile, number,
                 trustServerCertificateOverride: _trustServerCertificateForSession ? true : null);
@@ -175,10 +180,12 @@ public partial class MainWindow : Window
             StatusText.Text = results.Count == 0
                 ? "Δεν βρέθηκαν αποτελέσματα."
                 : $"Βρέθηκαν {results.Count} εγγραφές.";
+            SearchStatusText.Text = StatusText.Text;
         }
         catch (Exception ex)
         {
             StatusText.Text = "Η αναζήτηση απέτυχε.";
+            SearchStatusText.Text = StatusText.Text;
             MessageBox.Show(ex.Message, "Σφάλμα αναζήτησης", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
