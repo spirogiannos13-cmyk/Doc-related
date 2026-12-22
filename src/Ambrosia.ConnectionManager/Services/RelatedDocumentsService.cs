@@ -83,14 +83,27 @@ SELECT
     CONVERT(nvarchar(100), MAX(t.SalesTransNoteNo)) AS DocumentNumber,
     CONVERT(nvarchar(30), MAX(t.SalesTransNoteCode)) AS TypeCode,
     COALESCE(MAX(nt.NoteTypeDescr), N'Παραστατικό POS') AS DocumentType,
-    MAX(COALESCE(t.SalesTransRealDate, t.SalesTransInitDate)) AS DocumentDate
+    MAX(COALESCE(t.SalesTransRealDate, t.SalesTransInitDate)) AS DocumentDate,
+    CONVERT(decimal(19, 2), MAX(t.SalesTransFinNetVal)) AS NetValue,
+    CONVERT(decimal(19, 2), MAX(t.SalesTransFinVatVal)) AS VatValue,
+    CONVERT(decimal(19, 2), MAX(t.SalesTransFinPayVal)) AS GrossValue,
+    response.MyDATA_ResponseInvoiceMARK AS Mark,
+    COALESCE(response.MyDATA_ResponseStatusCode, N'Μη διαβιβασμένο') AS Status
 FROM dbo.TblSnSalesTransPos AS p
 INNER JOIN dbo.TblSnSalesTrans AS t
     ON t.SalesTransOID = p.SalesTransOID
 LEFT JOIN dbo.TblSnNoteType AS nt
     ON nt.NoteTypeOID = t.SalesTransNoteCode
+OUTER APPLY (
+    SELECT TOP (1)
+        r.MyDATA_ResponseInvoiceMARK,
+        r.MyDATA_ResponseStatusCode
+    FROM dbo.TblSnMyDATA_Response AS r
+    WHERE r.MyDATA_ResponseSalesTransPosHdr = p.SalesTransPosHdr
+    ORDER BY r.MyDATA_ResponseOID DESC
+) AS response
 WHERE p.SalesTransPosHdr IN ({string.Join(", ", parameters)})
-GROUP BY p.SalesTransPosHdr;
+GROUP BY p.SalesTransPosHdr, response.MyDATA_ResponseInvoiceMARK, response.MyDATA_ResponseStatusCode;
 """;
 
         var documents = new Dictionary<int, RelatedDocumentInfo>();
@@ -111,7 +124,12 @@ GROUP BY p.SalesTransPosHdr;
                     DocumentType = reader["DocumentType"] as string ?? "Παραστατικό POS",
                     DocumentDate = reader["DocumentDate"] == DBNull.Value
                         ? null
-                        : Convert.ToDateTime(reader["DocumentDate"], CultureInfo.InvariantCulture)
+                        : Convert.ToDateTime(reader["DocumentDate"], CultureInfo.InvariantCulture),
+                    NetValue = reader["NetValue"] == DBNull.Value ? null : Convert.ToDecimal(reader["NetValue"], CultureInfo.InvariantCulture),
+                    VatValue = reader["VatValue"] == DBNull.Value ? null : Convert.ToDecimal(reader["VatValue"], CultureInfo.InvariantCulture),
+                    GrossValue = reader["GrossValue"] == DBNull.Value ? null : Convert.ToDecimal(reader["GrossValue"], CultureInfo.InvariantCulture),
+                    Mark = reader["Mark"] as string,
+                    Status = reader["Status"] as string
                 };
             }
         }
@@ -181,12 +199,22 @@ GROUP BY p.SalesTransPosHdr;
             DocumentNumber = info.DocumentNumber,
             DocumentType = info.DocumentType,
             Direction = direction,
-            Title = $"{info.DocumentType} • Αρ. {info.DocumentNumber} • {date} • Header {info.HeaderId}"
+            Title = $"{info.DocumentType} • Αρ. {info.DocumentNumber} • {date} • Header {info.HeaderId}",
+            Subtitle = $"Αρ. {info.DocumentNumber}  •  {date}  •  Header {info.HeaderId}",
+            FinancialSummary = $"Καθαρή: {FormatAmount(info.NetValue)}  |  ΦΠΑ: {FormatAmount(info.VatValue)}  |  Σύνολο: {FormatAmount(info.GrossValue)}",
+            NetValue = info.NetValue,
+            VatValue = info.VatValue,
+            GrossValue = info.GrossValue,
+            Mark = info.Mark,
+            Status = info.Status ?? "Άγνωστη κατάσταση"
         };
     }
 
     private static int CountNodes(RelatedDocumentNode node) =>
         node.Children.Sum(child => 1 + CountNodes(child));
+
+    private static string FormatAmount(decimal? value) =>
+        value.HasValue ? $"{value.Value:N2} €" : "—";
 
     private sealed class RelatedDocumentInfo
     {
@@ -195,6 +223,11 @@ GROUP BY p.SalesTransPosHdr;
         public string TypeCode { get; init; } = "";
         public string DocumentType { get; init; } = "";
         public DateTime? DocumentDate { get; init; }
+        public decimal? NetValue { get; init; }
+        public decimal? VatValue { get; init; }
+        public decimal? GrossValue { get; init; }
+        public string? Mark { get; init; }
+        public string? Status { get; init; }
     }
 }
 
@@ -212,6 +245,14 @@ public sealed class RelatedDocumentNode
     public string DocumentType { get; init; } = "";
     public string Direction { get; init; } = "";
     public string Title { get; init; } = "";
+    public string Subtitle { get; init; } = "";
+    public string FinancialSummary { get; init; } = "";
+    public DateTime? DocumentDate { get; init; }
+    public decimal? NetValue { get; init; }
+    public decimal? VatValue { get; init; }
+    public decimal? GrossValue { get; init; }
+    public string? Mark { get; init; }
+    public string Status { get; init; } = "";
     public bool IsGroup { get; init; }
     public List<RelatedDocumentNode> Children { get; } = new();
 }
