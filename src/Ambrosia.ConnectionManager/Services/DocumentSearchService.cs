@@ -1,7 +1,5 @@
 using System.Data;
 using System.Globalization;
-using System.Data;
-using System.Globalization;
 using Ambrosia.ConnectionManager.Models;
 using Microsoft.Data.SqlClient;
 
@@ -60,7 +58,7 @@ WHERE CONVERT(nvarchar(100), h.NoteHdrNo) = @number
 UNION ALL
 
 SELECT
-    N'Κίνηση POS' AS Source,
+    COALESCE(MAX(nt.NoteTypeDescr), N'Κίνηση POS') AS Source,
     CONVERT(nvarchar(100), t.SalesTransNoteNo) AS DocumentNumber,
     CONVERT(nvarchar(100), t.SalesTransNoteCode) AS Series,
     t.DocumentDate,
@@ -83,13 +81,17 @@ FROM (
     FROM dbo.TblSnSalesTrans
     WHERE SalesTransNoteNo = @documentNumber
 ) AS t
+LEFT JOIN dbo.TblSnSNoteHdr AS sh
+    ON sh.SNoteHdrNo = t.SalesTransNoteNo
+   AND sh.SNoteHdrSr = t.SalesTransNoteCode
+LEFT JOIN dbo.TblSnNoteType AS nt ON nt.NoteTypeOID = sh.NoteTypeOID
 GROUP BY t.SalesTransNoteNo, t.SalesTransNoteCode, t.DocumentDate,
          t.SalesStationOID, t.FinYearOID
 
 UNION ALL
 
 SELECT
-    N'Κίνηση POS (ιστορικό)' AS Source,
+    COALESCE(MAX(nt.NoteTypeDescr), N'Κίνηση POS (ιστορικό)') AS Source,
     CONVERT(nvarchar(100), t.SalesTransNoteNo) AS DocumentNumber,
     CONVERT(nvarchar(100), t.SalesTransNoteCode) AS Series,
     t.DocumentDate,
@@ -112,6 +114,10 @@ FROM (
     FROM dbo.TblSnSalesTransHist
     WHERE SalesTransNoteNo = @documentNumber
 ) AS t
+LEFT JOIN dbo.TblSnSNoteHdr AS sh
+    ON sh.SNoteHdrNo = t.SalesTransNoteNo
+   AND sh.SNoteHdrSr = t.SalesTransNoteCode
+LEFT JOIN dbo.TblSnNoteType AS nt ON nt.NoteTypeOID = sh.NoteTypeOID
 GROUP BY t.SalesTransNoteNo, t.SalesTransNoteCode, t.DocumentDate,
          t.SalesTransPosUID, t.SalesStationOID, t.FinYearOID
 
