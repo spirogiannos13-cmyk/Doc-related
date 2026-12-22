@@ -49,7 +49,7 @@ public partial class DocumentSearchWindow : Window
             {
                 results = await _searchService.SearchAsync(_profile, number, trustServerCertificateOverride: _trustServerCertificateForSession ? true : null);
             }
-            catch (Exception ex) when (!_profile.TrustServerCertificate && SqlConnectionTester.IsCertificateTrustError(ex))
+            catch (Exception ex) when (!_profile.TrustServerCertificate && !SqlConnectionTester.TrustServerCertificateForSession && SqlConnectionTester.IsCertificateTrustError(ex))
             {
                 var choice = MessageBox.Show(
                     "Ο SQL Server χρησιμοποιεί πιστοποιητικό που δεν αναγνωρίζεται ως έμπιστο από τα Windows.\n\n" +
@@ -63,6 +63,7 @@ public partial class DocumentSearchWindow : Window
                     throw;
 
                 _trustServerCertificateForSession = true;
+                SqlConnectionTester.ApproveCertificateForSession();
                 _profile.TrustServerCertificate = true;
                 StatusText.Text = "Επανάληψη αναζήτησης...";
                 results = await _searchService.SearchAsync(_profile, number, trustServerCertificateOverride: true);
