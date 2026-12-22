@@ -38,7 +38,7 @@
 
         <Grid Grid.Row="1">
             <Grid x:Name="SearchView">
-                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <TextBox x:Name="NumberBox" Height="44" FontSize="16" Padding="12,8" VerticalContentAlignment="Center"
@@ -63,6 +63,14 @@
                         </DataGrid.Columns>
                     </DataGrid>
                 </Border>
+                <DockPanel Grid.Row="2" Margin="2,10,2,0">
+                    <TextBlock x:Name="SearchStatusText" Text="Πληκτρολόγησε αριθμό, σειρά, MARK ή UID για αναζήτηση."
+                               Foreground="#718078" VerticalAlignment="Center"/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Σχετικά παραστατικά" Click="OpenRelatedDocuments_Click" Margin="0,0,8,0"/>
+                        <Button Content="Άνοιγμα QR / παρόχου" Click="OpenProvider_Click"/>
+                    </StackPanel>
+                </DockPanel>
             </Grid>
 
             <Grid x:Name="RelatedView" Visibility="Collapsed">
